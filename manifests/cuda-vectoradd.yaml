@@ -1,0 +1,18 @@
+# The "hello world" of GPU scheduling: request 1 GPU, add two vectors with CUDA.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cuda-vectoradd
+  namespace: gpu-demo
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: vectoradd
+          image: nvcr.io/nvidia/k8s/cuda-sample:vectoradd-cuda12.5.0
+          resources:
+            limits:
+              nvidia.com/gpu: 1

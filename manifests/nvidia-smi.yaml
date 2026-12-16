@@ -1,0 +1,17 @@
+# A pod that gets one GPU and sleeps, so we can 'kubectl exec ... nvidia-smi'.
+# The nvidia-smi binary and driver libraries are injected by the container
+# toolkit (CDI) at start; they are NOT in the image.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nvidia-smi
+  namespace: gpu-demo
+spec:
+  restartPolicy: Never
+  containers:
+    - name: cuda
+      image: nvcr.io/nvidia/cuda:12.9.1-base-ubuntu24.04
+      command: ["sleep", "3600"]
+      resources:
+        limits:
+          nvidia.com/gpu: 1

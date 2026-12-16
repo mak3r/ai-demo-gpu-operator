@@ -1,0 +1,16 @@
+# Contrast: same image, no nvidia.com/gpu request. With CDI (operator >= 25.10)
+# the container gets no GPU devices injected, so CUDA fails to find a device.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cuda-no-gpu
+  namespace: gpu-demo
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: vectoradd
+          image: nvcr.io/nvidia/k8s/cuda-sample:vectoradd-cuda12.5.0

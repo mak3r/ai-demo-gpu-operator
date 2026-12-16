@@ -1,0 +1,22 @@
+# N pods that each request 1 nvidia.com/gpu and keep the GPU busy.
+# With time-slicing on a 1-GPU node, all of them schedule onto the same physical GPU.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gpu-sharers
+  namespace: gpu-demo
+spec:
+  replicas: ${TIME_SLICING_REPLICAS}
+  selector:
+    matchLabels: { app: gpu-sharers }
+  template:
+    metadata:
+      labels: { app: gpu-sharers }
+    spec:
+      containers:
+        - name: worker
+          image: nvcr.io/nvidia/k8s/cuda-sample:vectoradd-cuda12.5.0
+          command: ["/bin/sh", "-c", "while true; do /cuda-samples/sample >/dev/null; done"]
+          resources:
+            limits:
+              nvidia.com/gpu: 1

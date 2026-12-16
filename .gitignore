@@ -1,0 +1,4 @@
+.env
+.platform/
+*.log
+.DS_Store

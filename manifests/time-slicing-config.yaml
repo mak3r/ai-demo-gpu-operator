@@ -1,0 +1,17 @@
+# Device plugin config: advertise each physical GPU as REPLICAS schedulable GPUs.
+# No memory or fault isolation between sharers: this is oversubscription, not MIG.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: time-slicing-config
+  namespace: gpu-operator
+data:
+  any: |-
+    version: v1
+    flags:
+      migStrategy: none
+    sharing:
+      timeSlicing:
+        resources:
+          - name: nvidia.com/gpu
+            replicas: ${TIME_SLICING_REPLICAS}
