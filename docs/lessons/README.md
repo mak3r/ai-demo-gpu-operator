@@ -17,7 +17,7 @@ Lessons build on each other but can be taught alone once `make install` has run.
 | 4 | [GPU telemetry: DCGM, Prometheus, Grafana](04-gpu-telemetry.md) | 3 min | 10 min | `make lesson L=4` |
 | 5 | [Sharing a GPU: time-slicing, MPS, MIG](05-sharing-a-gpu.md) | 3 min | 10 min | `make lesson L=5` |
 | 6 | [Act 1: four clients, one GPU](06-act1-four-clients-one-gpu.md) | 3 min | 15 min | `make act1` |
-| → | **Act 2: four clients, one Triton server**, in the demo-triton repo | 3 min | 20 min | *(planned)* |
+| → | **Act 2: four clients, one Triton server**, in [demo-triton](https://github.com/mak3r/demo-triton/blob/main/docs/lessons/02-act2-dynamic-batching.md) | 3 min | 10 min | `make act2` (there) |
 
 **Acts 1 and 2** are a pair that uses the **same workload** (4 clients sending image-classification
 requests) and the **same measurements**. Only the serving architecture changes. Act 1 ends with a
