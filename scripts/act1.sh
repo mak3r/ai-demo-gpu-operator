@@ -26,10 +26,10 @@ prom_start() {
   kubectl port-forward -n monitoring "$svc" 19091:9090 >/dev/null 2>&1 & PF_PID=$!
   sleep 3
 }
-prom_stop() { [[ -n "$PF_PID" ]] && kill "$PF_PID" 2>/dev/null; PF_PID=""; }
+prom_stop() { if [[ -n "$PF_PID" ]]; then kill "$PF_PID" 2>/dev/null; wait "$PF_PID" 2>/dev/null; fi; PF_PID=""; }
 prom() {
   curl -fsS --get 'http://localhost:19091/api/v1/query' --data-urlencode "query=$1" 2>/dev/null |
-    jq -r '.data.result[0].value[1] // "n/a"' 2>/dev/null || echo n/a
+    jq -r '.data.result[0].value[1] // "n/a" | if . == "n/a" then . else (tonumber * 10 | round / 10 | tostring) end' 2>/dev/null || echo n/a
 }
 
 deploy_servers() { # replicas
@@ -42,17 +42,18 @@ deploy_servers() { # replicas
 
 # run_clients <phase> <n>: runs the perf_analyzer Job and appends one row to $RESULTS
 run_clients() {
-  local phase="$1" n="$2" logs start secs
-  kubectl delete job "clients-$phase" -n "$NS" --ignore-not-found >/dev/null
-  PHASE="$phase" CLIENTS="$n" render act1/clients.yaml | kubectl apply -f - >/dev/null
+  local phase="$1" n="$2" logs start secs job
+  job="clients-$(tr '[:upper:]' '[:lower:]' <<<"$phase")"     # k8s names must be lowercase
+  kubectl delete job "$job" -n "$NS" --ignore-not-found >/dev/null
+  PHASE="$(tr '[:upper:]' '[:lower:]' <<<"$phase")" CLIENTS="$n" render act1/clients.yaml | kubectl apply -f - >/dev/null
   log "phase $phase: $n client(s) measuring (perf_analyzer, concurrency 1 each)"
-  wait_for 1800 "clients-$phase pod running" bash -c \
-    "kubectl get pods -n $NS -l job-name=clients-$phase -o jsonpath='{.items[0].status.phase}' | grep -Eq 'Running|Succeeded'"
+  wait_for 1800 "$job pod running (first run pulls the perf_analyzer SDK image)" bash -c \
+    "kubectl get pods -n $NS -l job-name=$job -o jsonpath='{.items[0].status.phase}' | grep -Eq 'Running|Succeeded'"
   start=$(date +%s)
-  kubectl wait -n "$NS" --for=condition=complete "job/clients-$phase" --timeout=900s >/dev/null ||
-    { kubectl logs -n "$NS" "job/clients-$phase" | tail -30; die "clients-$phase failed"; }
+  kubectl wait -n "$NS" --for=condition=complete "job/$job" --timeout=900s >/dev/null ||
+    { kubectl logs -n "$NS" "job/$job" | tail -30; die "$job failed"; }
   secs=$(( $(date +%s) - start + 5 ))
-  logs="$(kubectl logs -n "$NS" "job/clients-$phase")"
+  logs="$(kubectl logs -n "$NS" "job/$job")"
   echo "$logs" > "$DEMO_DIR/results/act1-$TARGET-$phase.log"
 
   # GPU numbers over the measurement window

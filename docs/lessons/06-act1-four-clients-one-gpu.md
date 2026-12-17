@@ -1,6 +1,6 @@
 # Lesson 6, Act 1: four clients, one GPU (time-slicing)
 
-> **Status: lab built, not yet verified on hardware.** Run `make act1` and share the results so this note can be updated.
+> **Status: verified on the laptop (RTX 4060, k3s v1.37.3, Triton 26.11, driver 580) on 2026-12-16.** AWS (L4) not yet run.
 
 **Video** ~3 min · **Lab** ~15 min · `make act1`
 
@@ -73,6 +73,27 @@ before/after table. Settings in `config.env`: `TRITON_VERSION`, `ACT1_CLIENTS`, 
 mostly waits on pulls. Run it once before recording. Triton 26.11 is built on CUDA 13.5. On a driver-580
 host (the laptop), it relies on CUDA minor-version compatibility. If the servers fail to start, set
 `TRITON_VERSION` to an older release.
+
+## Reference results
+
+Laptop, RTX 4060 Laptop GPU (8 GB), ResNet-50 ONNX FP32, batch 1, concurrency 1 per client:
+
+|                                | A: 1 server | B: 4 servers | B / A |
+|--------------------------------|------------:|-------------:|------:|
+| Total throughput (img/s)       | 300.9 | 344.3 | **1.14×** |
+| Per-client throughput (img/s)  | 300.9 | 86.1  | 0.29× |
+| p50 latency per request (ms)   | 3.21  | 11.97 | 3.73× |
+| p95 latency per request (ms)   | 3.53  | 12.06 | 3.42× |
+| GPU utilization (avg %)        | 49.3  | 66.7  | 1.35× |
+| GPU memory used (MiB)          | 457   | 1783  | **3.90×** |
+
+**The headline for the video:** *4× the model copies and 3.9× the GPU memory bought **14% more
+throughput**, and every client got about 3.7× slower.* Even a single server left the GPU about half idle
+(49%), because one image at a time can't fill it. That idle capacity is what Act 2's batching
+captures.
+
+Numbers vary from run to run and by GPU. Expect the same *shape* on the L4: a small throughput gain,
+a large memory and latency cost.
 
 ## What to observe
 - **Memory:** a near-4× jump in `FB_USED`. On the 8 GB laptop you can see the headroom disappear.
