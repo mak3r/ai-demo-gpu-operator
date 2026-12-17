@@ -8,7 +8,8 @@ FAILS=0
 check() { local name="$1"; shift; if "$@"; then ok "$name"; else err "$name"; FAILS=$((FAILS+1)); fi; }
 
 ops_pods_ok() {
-  kubectl get pods -n "$GPU_NS" --no-headers | awk '$3!="Running" && $3!="Completed"{bad=1; print "  not ready: "$1" "$3 > "/dev/stderr"} END{exit bad}'
+  kubectl get pods -n "$GPU_NS" --no-headers 2>/dev/null |
+    awk '$3!="Running" && $3!="Completed"{bad=1; print "  not ready: "$1" "$3 > "/dev/stderr"} END{if (NR==0) print "  no pods in namespace" > "/dev/stderr"; exit (bad || NR==0)}'
 }
 gpu_allocatable() { (( $(allocatable_gpus) >= 1 )); }
 gfd_labels() { kubectl get nodes -o json | jq -e '[.items[].metadata.labels["nvidia.com/gpu.product"]] | any' >/dev/null; }
