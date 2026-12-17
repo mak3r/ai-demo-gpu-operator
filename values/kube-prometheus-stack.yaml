@@ -33,3 +33,13 @@ kubeStateMetrics:
   enabled: true
 nodeExporter:
   enabled: true
+prometheus-node-exporter:
+  # The chart tolerates every taint by default, which also schedules it onto
+  # special nodes (e.g. a mock/edge kubelet) where it can never run, and then
+  # 'helm --wait' never finishes. Only tolerate control-plane taints.
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+    - key: CriticalAddonsOnly
+      operator: Exists
