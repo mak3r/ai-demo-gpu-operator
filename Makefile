@@ -10,11 +10,11 @@ export DEMO_DIR := $(CURDIR)
 P := $(PLATFORM_DIR)/lib/common.sh
 
 .DEFAULT_GOAL := help
-.PHONY: lesson help platform prereqs config platform-up install demo test uninstall down all clean status \
+.PHONY: act1 act1-report act1-clean lesson help platform prereqs config platform-up install demo test uninstall down all clean status \
         timeslicing timeslicing-off grafana platform-update
 
 help: ## Show targets
-	@awk 'BEGIN{FS=":.*## "} /^[a-zA-Z_-]+:.*## /{printf "  \033[36m%-18s\033[0m %s\n",$$1,$$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN{FS=":.*## "} /^[a-zA-Z0-9_-]+:.*## /{printf "  \033[36m%-18s\033[0m %s\n",$$1,$$2}' $(MAKEFILE_LIST)
 
 $(P):
 	git clone -q --depth 1 --branch $(PLATFORM_REF) https://github.com/mak3r/ai-demo-platform.git $(PLATFORM_DIR)
@@ -56,6 +56,15 @@ timeslicing-off: $(P) ## Disable GPU time-slicing
 
 grafana: $(P) ## Port-forward Grafana to localhost:3000
 	@scripts/grafana.sh
+
+act1: $(P) ## Act 1: 4 clients vs 1 time-sliced GPU, measured (lesson 6)
+	@scripts/act1.sh run
+
+act1-report: $(P) ## Re-print the Act 1 results table
+	@scripts/act1.sh report
+
+act1-clean: $(P) ## Remove Act 1 servers/clients, time-slicing off
+	@scripts/act1.sh clean
 
 uninstall: $(P) ## Remove GPU Operator + monitoring (cluster stays)
 	@scripts/uninstall.sh

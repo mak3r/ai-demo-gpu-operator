@@ -1,7 +1,6 @@
 # Lesson 6, Act 1: four clients, one GPU (time-slicing)
 
-> **Status: lesson design. `make act1` is in development.** The architecture, talk track and
-> measurements below are the spec the lab is built to.
+> **Status: lab built, not yet verified on hardware.** Run `make act1` and share the results so this note can be updated.
 
 **Video** ~3 min · **Lab** ~15 min · `make act1`
 
@@ -46,14 +45,34 @@ comparison is fair.
 5. **(2:30) The problem:** "We paid for 4 copies and got 1 GPU's worth of work, served slower. The GPU
    runs many small requests one at a time. What if a single server could **combine** them?" → Act 2.
 
-## Lab (planned flow for `make act1`)
+## Lab
+```bash
+make act1            # add TARGET=laptop for the laptop; DEMO_AUTO=1 skips pauses
+make grafana         # (optional, 2nd terminal) watch GPU util and memory step up
+make act1-report     # re-print the table later
+make act1-clean      # remove servers and clients, turn time-slicing off
+```
 | Phase | Setup | Measure |
 |-------|-------|---------|
-| A: baseline | time-slicing off, 1 client → 1 server | req/s, p50/p95 latency, GPU util, FB used |
-| B: four copies | time-slicing ×4, 4 clients → 4 servers | the same metrics, per client and in total |
-| C: compare | the script prints a table | B total ÷ A, memory ratio, latency ratio |
+| A: baseline | time-slicing off, 1 client → 1 server | img/s, p50/p95 latency, GPU util, GPU memory |
+| B: four copies | time-slicing ×4, 4 clients → 4 servers | the same, per client and in total |
+| Report | a table with a **B / A** column | throughput, latency and memory ratios |
 
-Results are written to `results/act1-<target>.csv` so Act 2 can show a before/after table.
+**What runs:**
+- **Servers:** a StatefulSet `triton` in namespace `act1`. Each pod is a Triton server (`nvcr.io/nvidia/tritonserver:<TRITON_VERSION>-py3`).
+  An init container downloads ResNet-50 (ONNX) into the pod, so every pod holds **its own copy**.
+  The model config has **no `dynamic_batching`**.
+- **Clients:** a Job running `perf_analyzer` (from the `-py3-sdk` image). Client *i* targets `triton-i`
+  with concurrency 1: send a request, wait for the answer, repeat.
+- **GPU numbers:** queried from Prometheus (DCGM) over each measurement window.
+
+Results go to `results/act1-<target>.csv` (raw perf_analyzer logs alongside) so Act 2 can print a
+before/after table. Settings in `config.env`: `TRITON_VERSION`, `ACT1_CLIENTS`, `ACT1_MEASURE_MS`, `MODEL_URL`.
+
+**First run:** the Triton images are large (server and SDK together are tens of GB), so the first run
+mostly waits on pulls. Run it once before recording. Triton 26.11 is built on CUDA 13.5. On a driver-580
+host (the laptop), it relies on CUDA minor-version compatibility. If the servers fail to start, set
+`TRITON_VERSION` to an older release.
 
 ## What to observe
 - **Memory:** a near-4× jump in `FB_USED`. On the 8 GB laptop you can see the headroom disappear.

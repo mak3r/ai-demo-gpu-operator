@@ -1,0 +1,33 @@
+# The "clients": one pod running N perf_analyzer processes at the same time.
+# Client i sends requests to server triton-i, one at a time (concurrency 1),
+# like an application waiting on each answer before sending the next.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: clients-${PHASE}
+  namespace: act1
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: perf
+          image: nvcr.io/nvidia/tritonserver:${TRITON_VERSION}-py3-sdk
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -u
+              for i in $(seq 0 $((${CLIENTS} - 1))); do
+                perf_analyzer -m resnet50 -i grpc -u triton-$i.triton.act1.svc:8001 \
+                  -b 1 --concurrency-range 1 \
+                  --measurement-interval ${ACT1_MEASURE_MS} --stability-percentage 25 \
+                  -f /tmp/client-$i.csv > /tmp/client-$i.log 2>&1 &
+              done
+              wait
+              for i in $(seq 0 $((${CLIENTS} - 1))); do
+                echo "=== client $i log"; tail -8 /tmp/client-$i.log
+                echo "=== client $i csv"; cat /tmp/client-$i.csv
+                echo "=== end"
+              done

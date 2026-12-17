@@ -16,7 +16,7 @@ Lessons build on each other but can be taught alone once `make install` has run.
 | 3 | [Drivers and CDI: how a container gets a GPU](03-drivers-and-cdi.md) | 3 min | 10 min | `make lesson L=3` |
 | 4 | [GPU telemetry: DCGM, Prometheus, Grafana](04-gpu-telemetry.md) | 3 min | 10 min | `make lesson L=4` |
 | 5 | [Sharing a GPU: time-slicing, MPS, MIG](05-sharing-a-gpu.md) | 3 min | 10 min | `make lesson L=5` |
-| 6 | [Act 1: four clients, one GPU](06-act1-four-clients-one-gpu.md) | 3 min | 15 min | `make act1` *(in development)* |
+| 6 | [Act 1: four clients, one GPU](06-act1-four-clients-one-gpu.md) | 3 min | 15 min | `make act1` |
 | → | **Act 2: four clients, one Triton server**, in the demo-triton repo | 3 min | 20 min | *(planned)* |
 
 **Acts 1 and 2** are a pair that uses the **same workload** (4 clients sending image-classification

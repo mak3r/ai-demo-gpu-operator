@@ -1,0 +1,73 @@
+# N independent Triton servers (triton-0 .. triton-N-1), each loading its OWN copy
+# of ResNet-50 and each requesting one nvidia.com/gpu. With time-slicing on,
+# they all land on the same physical GPU.
+apiVersion: v1
+kind: Service
+metadata:
+  name: triton
+  namespace: act1
+  labels: { app: triton }
+spec:
+  clusterIP: None          # headless: each pod gets triton-<i>.triton.act1.svc
+  selector: { app: triton }
+  ports:
+    - { name: http, port: 8000 }
+    - { name: grpc, port: 8001 }
+    - { name: metrics, port: 8002 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: triton
+  namespace: act1
+spec:
+  serviceName: triton
+  replicas: ${REPLICAS}
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels: { app: triton }
+  template:
+    metadata:
+      labels: { app: triton }
+    spec:
+      terminationGracePeriodSeconds: 5
+      initContainers:
+        - name: fetch-model
+          image: curlimages/curl:8.17.0
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              mkdir -p /models/resnet50/1
+              cp /config/config.pbtxt /models/resnet50/config.pbtxt
+              curl -fsSL --retry 5 -o /models/resnet50/1/model.onnx "${MODEL_URL}"
+              ls -l /models/resnet50/1
+          volumeMounts:
+            - { name: models, mountPath: /models }
+            - { name: config, mountPath: /config }
+      containers:
+        - name: triton
+          image: nvcr.io/nvidia/tritonserver:${TRITON_VERSION}-py3
+          args:
+            - tritonserver
+            - --model-repository=/models
+            # keep per-server memory small so 4 servers fit on an 8 GB laptop GPU
+            - --cuda-memory-pool-byte-size=0:67108864
+            - --pinned-memory-pool-byte-size=67108864
+          ports:
+            - { name: http, containerPort: 8000 }
+            - { name: grpc, containerPort: 8001 }
+            - { name: metrics, containerPort: 8002 }
+          readinessProbe:
+            httpGet: { path: /v2/health/ready, port: http }
+            periodSeconds: 5
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - { name: models, mountPath: /models }
+      volumes:
+        - name: models
+          emptyDir: {}
+        - name: config
+          configMap: { name: resnet50-config }
