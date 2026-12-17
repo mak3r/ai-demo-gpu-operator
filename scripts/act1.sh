@@ -26,7 +26,7 @@ prom_start() {
   kubectl port-forward -n monitoring "$svc" 19091:9090 >/dev/null 2>&1 & PF_PID=$!
   sleep 3
 }
-prom_stop() { if [[ -n "$PF_PID" ]]; then kill "$PF_PID" 2>/dev/null; wait "$PF_PID" 2>/dev/null; fi; PF_PID=""; }
+prom_stop() { if [[ -n "$PF_PID" ]]; then kill "$PF_PID" 2>/dev/null; wait "$PF_PID" 2>/dev/null || true; fi; PF_PID=""; }
 prom() {
   curl -fsS --get 'http://localhost:19091/api/v1/query' --data-urlencode "query=$1" 2>/dev/null |
     jq -r '.data.result[0].value[1] // "n/a" | if . == "n/a" then . else (tonumber * 10 | round / 10 | tostring) end' 2>/dev/null || echo n/a

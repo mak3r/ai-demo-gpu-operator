@@ -1,6 +1,6 @@
 # Lesson 6, Act 1: four clients, one GPU (time-slicing)
 
-> **Status: verified on the laptop (RTX 4060, k3s v1.37.3, Triton 26.11, driver 580) on 2026-12-16.** AWS (L4) not yet run.
+> **Status: verified on the laptop (RTX 4060, k3s v1.37.3, driver 580) on 2026-12-16 and on AWS (L4, RKE2 v1.37.3, driver 595) on 2026-12-17, with Triton 26.11.**
 
 **Video** ~3 min · **Lab** ~15 min · `make act1`
 
@@ -92,8 +92,24 @@ throughput**, and every client got about 3.7× slower.* Even a single server lef
 (49%), because one image at a time can't fill it. That idle capacity is what Act 2's batching
 captures.
 
-Numbers vary from run to run and by GPU. Expect the same *shape* on the L4: a small throughput gain,
-a large memory and latency cost.
+AWS g6.xlarge, NVIDIA L4 (24 GB), same workload:
+
+|                                | A: 1 server | B: 4 servers | B / A |
+|--------------------------------|------------:|-------------:|------:|
+| Total throughput (img/s)       | 387.6 | 499.5 | **1.29×** |
+| Per-client throughput (img/s)  | 387.6 | 124.9 | 0.32× |
+| p50 latency per request (ms)   | 2.50  | 7.72  | 3.09× |
+| p95 latency per request (ms)   | 3.05  | 10.76 | 3.53× |
+| GPU utilization (avg %)        | 71    | 55    | 0.77× |
+| GPU memory used (MiB)          | 536   | 2135  | **3.98×** |
+
+Both GPUs show the same shape: a small throughput gain, about 4× the memory and about 3× the latency.
+On the L4, *GPU utilization went down* with four servers. That makes a good discussion point for
+lesson 4's "util ≠ efficiency": DCGM's util counts the time a kernel is running, and context switches
+plus a short, coarse sample window (Prometheus scrapes every ~15 s) make it a poor gauge of work done.
+Use throughput as the measure.
+
+Numbers vary from run to run.
 
 ## What to observe
 - **Memory:** a near-4× jump in `FB_USED`. On the 8 GB laptop you can see the headroom disappear.
