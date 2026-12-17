@@ -10,7 +10,7 @@ export DEMO_DIR := $(CURDIR)
 P := $(PLATFORM_DIR)/lib/common.sh
 
 .DEFAULT_GOAL := help
-.PHONY: help platform prereqs config platform-up install demo test uninstall down all clean status \
+.PHONY: lesson help platform prereqs config platform-up install demo test uninstall down all clean status \
         timeslicing timeslicing-off grafana platform-update
 
 help: ## Show targets
@@ -41,6 +41,9 @@ install: $(P) ## Install monitoring + GPU Operator
 
 demo: $(P) ## Narrated walkthrough (DEMO_AUTO=1 for no pauses; STEP=n to jump)
 	@scripts/demo.sh $(STEP)
+
+lesson: $(P) ## Run one lesson's lab, e.g. make lesson L=3 (see docs/lessons/)
+	@LESSON=$(L) scripts/demo.sh
 
 test: $(P) ## Assert everything works (exit non-zero on failure)
 	@scripts/test.sh

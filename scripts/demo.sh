@@ -7,10 +7,25 @@ source "$(dirname "$0")/lib.sh"
 require_cmds kubectl jq curl
 use_kubeconfig
 START="${1:-1}"
+# LESSON=n runs only the steps that belong to that lesson (docs/lessons/)
+case "${LESSON:-}" in
+  "") STEPS="" ;;
+  1) STEPS="1 3" ;;      # GPU software stack and operator architecture
+  2) STEPS="2 5" ;;      # hardware discovery: NFD and GFD
+  3) STEPS="4 6" ;;      # drivers and CDI: how a container gets a GPU
+  4) STEPS="7" ;;        # GPU telemetry
+  5) STEPS="8 9" ;;      # sharing a GPU: time-slicing, MPS, MIG
+  *) die "unknown LESSON=$LESSON (1-5; lesson 6 is 'make act1')" ;;
+esac
 
 title() { printf '\n%s━━━ %s ━━━%s\n' "$C_BLU" "$*" "$C_RST"; }
 say()   { printf '%s\n' "$*" | fold -s -w 100; }
-step()  { local n="$1"; shift; (( n >= START )) || return 1; title "Step $n: $*"; }
+step()  {
+  local n="$1"; shift
+  if [[ -n "$STEPS" ]]; then [[ " $STEPS " == *" $n "* ]] || return 1
+  else (( n >= START )) || return 1; fi
+  title "Step $n: $*"
+}
 
 if step 1 "The cluster before GPUs are 'visible'"; then
   say "Kubernetes knows nothing about GPUs out of the box. A node only advertises nvidia.com/gpu once a device plugin registers it. The GPU Operator automates the whole software stack needed for that."

@@ -16,6 +16,12 @@ Part of the [ai-demo-platform](https://github.com/mak3r/ai-demo-platform) series
 - GPU telemetry with **DCGM exporter**, Prometheus and Grafana
 - Sharing a GPU with **time-slicing**, its trade-offs, and how **MIG** differs
 
+## Short trainings
+
+The material is also split into **standalone lessons**, each with a 2–4 minute video segment (an architecture
+diagram and a talk track) and a one-command lab: [docs/lessons/](docs/lessons/README.md).
+`make lesson L=3` runs only lesson 3's steps.
+
 ## Time and cost
 
 | Target | Setup | Demo | Cost |
