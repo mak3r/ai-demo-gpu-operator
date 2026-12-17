@@ -7,7 +7,7 @@
 ## Story
 Four applications each need image classification. The simplest approach gives each one its own model
 server and lets time-slicing share the GPU. It works. **But how well does it use the GPU?**
-Act 1 measures that. [Act 2 (demo-triton)](https://github.com/mak3r/demo-triton/blob/main/docs/lessons/02-act2-dynamic-batching.md)
+Act 1 measures that. [Act 2 (ai-demo-triton)](https://github.com/mak3r/ai-demo-triton/blob/main/docs/lessons/02-act2-dynamic-batching.md)
 serves the **same four clients** a different way.
 
 ## Learning objectives

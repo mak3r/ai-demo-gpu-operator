@@ -1,6 +1,6 @@
 # Triton model configuration for Act 1: ResNet-50 (ONNX) on the GPU, ONE model
 # instance, and NO dynamic_batching block, so every request runs on its own.
-# Act 2 (demo-triton) adds dynamic_batching to this same model.
+# Act 2 (ai-demo-triton) adds dynamic_batching to this same model.
 apiVersion: v1
 kind: ConfigMap
 metadata:

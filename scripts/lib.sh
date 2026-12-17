@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Common setup for demo-gpu-operator scripts.
+# Common setup for ai-demo-gpu-operator scripts.
 DEMO_DIR="${DEMO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 PLATFORM_DIR="${PLATFORM_DIR:-$DEMO_DIR/.platform}"
 [[ -f "$PLATFORM_DIR/lib/common.sh" ]] || { echo "platform not found at $PLATFORM_DIR: run 'make platform'" >&2; exit 1; }

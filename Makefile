@@ -1,4 +1,4 @@
-# demo-gpu-operator: the NVIDIA GPU Operator on SUSE RKE2 (AWS) or k3s (laptop).
+# ai-demo-gpu-operator: the NVIDIA GPU Operator on SUSE RKE2 (AWS) or k3s (laptop).
 #   make help
 # Local platform development:  make all PLATFORM_DIR=../ai-demo-platform
 

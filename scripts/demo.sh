@@ -118,6 +118,6 @@ if step 9 "MIG and what is next"; then
   say "MIG (Multi-Instance GPU) partitions A100/H100/H200/B200 GPUs into hardware-isolated slices that each have their own memory. The L4 and the RTX 4060 do not support MIG; GFD reports this:"
   run kubectl get nodes -L nvidia.com/mig.capable,nvidia.com/gpu.product
   say "On MIG GPUs the operator's mig-manager applies a profile through the label nvidia.com/mig.config=all-1g.10gb. See docs/teaching-notes.md.
-Next demo: demo-ollama, which serves an LLM on this GPU."
+Next demo: ai-demo-ollama, which serves an LLM on this GPU."
 fi
 ok "demo complete"

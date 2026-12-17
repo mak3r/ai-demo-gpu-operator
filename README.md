@@ -1,4 +1,4 @@
-# demo-gpu-operator
+# ai-demo-gpu-operator
 
 Learn and teach the **NVIDIA GPU Operator**, the foundation of every GPU inference
 stack on Kubernetes. It runs on **SUSE RKE2 + SLES 16** (AWS g6.xlarge, NVIDIA L4) or
@@ -42,7 +42,7 @@ make prereqs TARGET=laptop
 ## Run it
 
 ```bash
-git clone git@github.com:mak3r/demo-gpu-operator.git && cd demo-gpu-operator
+git clone git@github.com:mak3r/ai-demo-gpu-operator.git && cd ai-demo-gpu-operator
 make platform             # fetches ai-demo-platform at PLATFORM_REF into .platform/
 cp .platform/.env.example .env   # fill in SCC_REGCODE, AWS_PROFILE, ...
 make all                  # prereqs, cluster, monitoring + GPU Operator, tests

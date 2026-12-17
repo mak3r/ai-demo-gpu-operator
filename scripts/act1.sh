@@ -136,7 +136,7 @@ run() {
   run_clients B "$ACT1_CLIENTS"
 
   report
-  say "Look at the B / A column. Memory grows with every copy of the model. Total throughput does NOT grow ${ACT1_CLIENTS}x, because the GPU switches between ${ACT1_CLIENTS} contexts and each request is too small to fill it. Per-client throughput drops and latency rises. Act 2 (demo-triton) serves these same ${ACT1_CLIENTS} clients from ONE server that batches their requests."
+  say "Look at the B / A column. Memory grows with every copy of the model. Total throughput does NOT grow ${ACT1_CLIENTS}x, because the GPU switches between ${ACT1_CLIENTS} contexts and each request is too small to fill it. Per-client throughput drops and latency rises. Act 2 (ai-demo-triton) serves these same ${ACT1_CLIENTS} clients from ONE server that batches their requests."
   dim "Grafana (make grafana) shows the same story over time. When done: make act1-clean"
 }
 
